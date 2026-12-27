@@ -3,7 +3,7 @@
 Companion to `PLAN-severity-tiers.md`. Append-only argument transcript.
 
 Separate from `PLAN-REVIEW-LOG.md`, which records the 2026-07-21 template-adherence plan that was
-approved, built by Codex, verified by Claude, and committed as `e65cc1d`. That file is closed.
+approved, built by Codex, verified by Claude, and committed as `7ffe691`. That file is closed.
 
 ## Task
 

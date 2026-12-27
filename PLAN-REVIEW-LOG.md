@@ -179,7 +179,7 @@ step-1.6 protected gate as the plan requires: gate FAIL 13/19.
 Not numerical drift. Verified independently: this checkout is core.autocrlf=true with no .gitattributes,
 so 5/6 failures are CRLF-vs-LF only (content byte-identical after stripping \r). The 6th
 (results/05_survivorship.md) was a REAL but PRE-EXISTING desync: notebook 05 source wrote
-influenza_findings_deck.html while HEAD (unpushed commit 77fe3c8) says .pptx. Root cause: 77fe3c8
+influenza_findings_deck.html while HEAD (unpushed commit d411e20) says .pptx. Root cause: d411e20
 hand-edited the artifact without updating the generator. Two fixes ordered: (a) normalize line endings
 in the gate; (b) correct notebook 05's deck string to .pptx and regenerate.
 
