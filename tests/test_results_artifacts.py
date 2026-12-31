@@ -124,6 +124,14 @@ class TestTheSeverityTiers:
             variants = [row["tier_max"], row["tier_smoothed"], row["tier_gm3"]]
             assert fs.is_boundary_sensitive(row["season_peak_max"], variants) == row["tier_boundary_sensitive"]
 
+    def test_the_holiday_artifact_moved_five_season_labels(self, tiers, readme):
+        """The reason the targets are smoothed at all, recounted from the committed season table."""
+        moved = [r["season"] for r in tiers["season_table"]
+                 if r["season_peak_max_week"] in (51, 52, 1)
+                 and r["season_peak_max_week"] != r["peak_week"]]
+        assert moved == ["2003-04", "2005-06", "2012-13", "2013-14", "2019-20"]
+        assert f"{len(moved)} of {len(tiers['season_table'])} seasons" in readme
+
     def test_the_tier_counts_match_the_season_table(self, tiers):
         counted = {}
         for row in _modeled(tiers):

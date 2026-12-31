@@ -79,11 +79,11 @@ over the same 19 seasons throughout.
 
 Three decisions carry the whole thing, so they are the ones the tests guard:
 
-- **Season targets are defined on a 3-week centered mean**, not on the raw weekly series. Around
-  New Year, reporting drops and the ILI percentage jumps for one week; in 5 of 22 seasons that
-  single week was the raw maximum, so the peak week label was an artifact of the holidays rather
-  than of flu. The raw values are kept alongside, and every later statement about tiers reports
-  both.
+- **Season targets are defined on a 3-week centered mean**, not on the raw weekly series. The ILI
+  percentage jumps for a single week around New Year, an artifact of how visits are reported over
+  the holidays. In 5 of 22 seasons that single week was the raw maximum and smoothing moved the
+  label, so the peak week was being set by the calendar rather than by flu. The raw values are
+  kept alongside, and every statement about severity tiers reports both.
 - **Features are cut off at the decision week, fit by fit.** `results/05_audit.json` records all
   114 fits with the last week each one saw and the week its peak was read from; no fit saw past
   its cutoff, and no predicted peak was read from the observed region. Cumulative-season features
