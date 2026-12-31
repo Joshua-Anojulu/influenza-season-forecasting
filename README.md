@@ -9,9 +9,9 @@ It is ongoing research, advised by Dr. Subhro Mitra. It studies past seasons and
 to act on.
 
 **The result so far:** in late December, a model that only adds up the flu seen so far misses the
-height of the peak by 1.12 percentage points of doctor visits. Always guessing the historical average
-misses by 1.34. By mid January an even simpler rule, taking the highest week so far, beats my model
-with 0.84 against 0.92. And nothing I tried can say in which week the peak will come.
+height of the peak by 1.12 percentage points of doctor visits on average. Always guessing the
+historical average misses by 1.34. By mid January an even simpler rule, taking the highest week so far,
+beats my model with 0.84 against 0.92. And nothing I tried can say in which week the peak will come.
 
 ![Line chart of the average miss on the height of the flu peak, for forecasts made in late November, late December and mid January. My model goes from 1.26 to 1.12 to 0.92. The highest week so far starts at 2.67, falls steeply and ends just below my model at 0.84. Guessing the historical average is a flat dashed line at 1.34. Prophet, a ready-made model, stays near 1.9.](docs/severity_error_by_week.png)
 
@@ -26,7 +26,7 @@ The CDC files are not in this repo. Nothing here needs them:
 ```bash
 pip install -r requirements.txt   # Python 3.14
 python -m pytest tests -q         # the rules, the results and every number on this page
-python tools/dry_run.py           # all eight notebooks, on invented data in a throw-away folder
+python tools/dry_run.py           # all eight notebooks on invented data, about two minutes
 ```
 
 To repeat the study with the real files, follow [START_HERE.md](START_HERE.md).
@@ -83,8 +83,8 @@ Three decisions carry the study:
   week, because of how visits are reported over the holidays. In 5 of 22 seasons that one week was the
   raw maximum and would have set the date of the peak.
 - **The cut-off is one function**, `through_week` in [src/flu_season.py](src/flu_season.py). The features
-  read a season through it, and the notebooks test it by sabotage: they overwrite every value after the
-  cut-off with nonsense, build the features again, and stop if one has changed. For ARIMA and Prophet,
+  read a season through it, and notebooks 06 to 08 test it by sabotage: they overwrite every value after
+  the cut-off with nonsense, build the features again, and stop if one has changed. For ARIMA and Prophet,
   [results/05_audit.json](results/05_audit.json) lists the last week that each of the 114 fits has seen.
 - **A model has to beat a rule that knows as much as it does.** In week 12 its rival is the highest of
   the 12 weeks seen so far, and not only the historical average, which knows nothing about the season.
@@ -94,7 +94,8 @@ held out and scored on their own in [results/05_special_cases.md](results/05_spe
 
 ## The notebooks
 
-They are committed without outputs. What they found is in the files on the right.
+Eight notebooks with pandas, statsmodels, Prophet and scikit-learn, and one module with the rules they
+share. They are committed without outputs. What they found is in the files on the right.
 
 | Notebook | What it does | Results |
 |---|---|---|

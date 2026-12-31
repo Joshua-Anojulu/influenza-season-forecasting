@@ -101,7 +101,7 @@ def write_ilinet(folder: Path, rng: random.Random) -> None:
     national, regional = [], []
     level = {n: 0.7 + 0.1 * n for n in range(1, 11)}  # regions differ in their usual level
     for peak in real_peaks():
-        for (year, week), ili in zip(season_weeks(peak["ssy"]), season_curve(peak, rng)):
+        for (year, week), ili in zip(season_weeks(peak["ssy"]), season_curve(peak, rng), strict=True):
             national.append(row("National", "X", year, week, ili))
             regional += [row("HHS Regions", f"Region {n}", year, week, ili * level[n] * rng.uniform(0.95, 1.05))
                          for n in level]

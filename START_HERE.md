@@ -65,7 +65,9 @@ can be run on its own once the data is in place. Notebook 02 explains the rules.
 
 Outputs land in `results/` (metric tables, markdown + JSON) and `figures/` (PNG). Both folders are
 committed, so use them as an answer key: after a run, `git diff results/` shows every number that came out
-differently. The CDC revises its data, so small differences in the newest seasons are to be expected.
+differently. Two kinds of difference are to be expected. The CDC revises its data, mostly in the newest
+season. And ARIMA is fitted on only 8 to 16 weeks here, where some of its fits are unstable, so a few of
+its numbers can change with the computer. Those of the regression and the simple rules should not.
 
 ## 5. Ground rules to keep in mind (this is the point of the exercise)
 

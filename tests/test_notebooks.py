@@ -36,7 +36,7 @@ class TestWhatDependsOnlyOnTheRealPeaks:
 
     def test_notebook_05_counts_the_committed_number_of_open_seasons(self, dry, forecasting):
         ran = json.loads(written(dry, "05_forecasting_summary.json"))
-        for now, committed in zip(ran["metrics"], forecasting["metrics"]):
+        for now, committed in zip(ran["metrics"], forecasting["metrics"], strict=True):
             for key in ("model", "W", "n_forecast", "n_detection"):
                 assert now[key] == committed[key]
 

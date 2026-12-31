@@ -101,7 +101,8 @@ class TestArimaAndProphet:
         assert all(row["pw_within1_fc"] <= best for row in forecasting["metrics"])
 
     def test_the_coverage_of_prophets_ranges_recounts_from_the_audit(self, audit, forecasting, survivorship):
-        for row, split in zip(forecasting["prophet_calibration"], survivorship["prophet_interval_split"]):
+        for row, split in zip(forecasting["prophet_calibration"], survivorship["prophet_interval_split"],
+                              strict=True):
             fits = [r for r in audit if r["model"] == "Prophet" and r["W"] == row["W"] and r["status"] == "forecast"]
             inside = sum(r["pi_lo"] <= r["true_ili"] <= r["pi_hi"] for r in fits)
             below = sum(r["true_ili"] < r["pi_lo"] for r in fits)
@@ -117,9 +118,25 @@ class TestTheOtherModels:
         average = regression["univariate"][0]["climatology_MAE"]
         assert all(row["sev_MAE"] > average for row in regression["gaussian"])
 
-    def test_the_classifier_shows_an_edge_at_week_8_only(self, classifier):
-        includes_zero = {W: r["paired_rf_minus_b3"]["includes_zero"] for W, r in classifier["primary_realtime"].items()}
-        assert includes_zero == {"8": False, "12": True, "16": True}
+    def test_the_classifiers_edge_recomputes_from_its_predictions(self, classifier):
+        """The paired bootstrap of notebook 08 again: 20,000 redraws of the 19 seasons, same seed."""
+        def macro_f1(true, predicted, counts):
+            scores = []
+            for label in classifier["classes"]:
+                hits = counts @ ((true == label) & (predicted == label))
+                named = counts @ (true == label).astype(int) + counts @ (predicted == label).astype(int)
+                scores.append(np.divide(2 * hits, named, out=np.zeros(len(counts)), where=named > 0))
+            return np.mean(scores, axis=0)
+
+        for W, run in classifier["primary_realtime"].items():
+            rows = list(run["predictions"].values())
+            true, forest, line = (np.array([r[k] for r in rows]) for k in ("true", "RF", "B3"))
+            draws = np.random.default_rng(42).integers(0, len(rows), size=(20000, len(rows)))
+            counts = np.stack([(draws == i).sum(axis=1) for i in range(len(rows))], axis=1)
+            edge = macro_f1(true, forest, counts) - macro_f1(true, line, counts)
+            low, high = np.percentile(edge, [2.5, 97.5])
+            assert [round(low, 4), round(high, 4)] == run["paired_rf_minus_b3"]["ci95"]
+            assert (low <= 0 <= high) == run["paired_rf_minus_b3"]["includes_zero"] == (W != "8")
 
 
 class TestTheSeverityTiers:

@@ -38,17 +38,18 @@ def sentences(baselines, forecasting, audit, survivorship, regression, features,
     within = max(b["pw_within1_all"] for b in baselines.values() if b["pw_within1_all"])
     spiked = sum(r["season_peak_max_week"] in fs.HOLIDAY_WEEKS and r["season_peak_max_week"] != r["peak_week"]
                  for r in tiers["season_table"])
-    all_agree, comparable = (v.split("/") for v in (tiers["validation"]["overall"], tiers["validation"]["comparable_only"]))
+    all_agree = tiers["validation"]["overall"].split("/")
+    comparable = tiers["validation"]["comparable_only"].split("/")
     edge = classifier["primary_realtime"]["8"]["paired_rf_minus_b3"]["ci95"][0]
     seasons, modeled = len(tiers["season_table"]), regression["eval_seasons"]
     worst_weeks = [r["season_peak_max"] for r in tiers["season_table"]]
     nominal = forecasting["prophet_calibration"][0]["nominal"]
 
     return [
-        f"In the worst week of a season, between {floor(min(worst_weeks))}% and {ceil(max(worst_weeks))}% of all doctor "
-        f"visits are for flu-like illness.",
-        f"misses the height of the peak by {line[1]:.2f} percentage points of doctor visits. Always guessing the "
-        f"historical average misses by {average['ili_MAE']:.2f}.",
+        f"In the worst week of a season, between {floor(min(worst_weeks))}% and {ceil(max(worst_weeks))}% of all "
+        f"doctor visits are for flu-like illness.",
+        f"misses the height of the peak by {line[1]:.2f} percentage points of doctor visits on average. Always "
+        f"guessing the historical average misses by {average['ili_MAE']:.2f}.",
         f"beats my model with {highest[2]['ili_MAE']:.2f} against {line[2]:.2f}.",
         f"My model goes from {line[0]:.2f} to {line[1]:.2f} to {line[2]:.2f}. The highest week so far starts at "
         f"{highest[0]['ili_MAE']:.2f}, falls steeply and ends just below my model at {highest[2]['ili_MAE']:.2f}. "
@@ -114,7 +115,7 @@ def test_the_claims_without_a_number(page, audit, survivorship, classifier):
     arima = survivorship["arima_defined_subset"][2]
     assert arima["dropped_mean_true_ili"] > arima["kept_mean_true_ili"]
     assert "includes zero in late December and mid January" in page
-    assert [classifier["primary_realtime"][W]["paired_rf_minus_b3"]["includes_zero"] for W in ("12", "16")] == [True, True]
+    assert all(classifier["primary_realtime"][W]["paired_rf_minus_b3"]["includes_zero"] for W in ("12", "16"))
 
 
 def test_every_link_leads_somewhere(root):

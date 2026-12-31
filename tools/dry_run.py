@@ -28,9 +28,10 @@ import invented_cdc  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 
-# Notebook 08 redraws its bootstrap 20,000 times, which takes minutes. A dry run needs no
-# tight interval.
-SHORTCUTS = {"BOOTSTRAP_N = 20000": "BOOTSTRAP_N = 300"}
+# Notebook 08 grows 114 forests of 500 trees and scores thousands of random redraws, which takes
+# minutes. A dry run needs neither.
+SHORTCUTS = {"BOOTSTRAP_N = 20000": "BOOTSTRAP_N = 100", "n_estimators=500": "n_estimators=25",
+             "(2000, n)": "(100, n)", "size=2000": "size=100"}
 
 
 def make_copy(target: Path, seed: int = 0, source: Path = ROOT) -> Path:

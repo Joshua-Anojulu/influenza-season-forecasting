@@ -54,7 +54,7 @@ def sw_to_week(s: int) -> int:
 
 def _with_season(d: pd.DataFrame) -> pd.DataFrame:
     """Add season label, start year (ssy), running order and season week to weekly rows."""
-    seasons = [season_of(int(y), int(w)) for y, w in zip(d["YEAR"], d["WEEK"])]
+    seasons = [season_of(int(y), int(w)) for y, w in zip(d["YEAR"], d["WEEK"], strict=True)]
     d["season"] = [label for label, _ in seasons]
     d["ssy"] = [start for _, start in seasons]
     d["order"] = [w if w >= 40 else w + 100 for w in d["WEEK"]]
