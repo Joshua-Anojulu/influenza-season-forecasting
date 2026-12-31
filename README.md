@@ -112,7 +112,7 @@ They are committed without outputs. What they found is in the files on the right
 
 ## How it is checked
 
-GitHub runs the whole suite on every push: `python -m pytest tests -q --notebooks`.
+GitHub runs the whole suite on every push to `main`: `python -m pytest tests -q --notebooks`.
 
 - The shared rules are tested on seasons small enough to check by hand.
 - The committed results are recomputed from each other, and the numbers on this page are compared with them.
