@@ -130,7 +130,7 @@
 
 ### Task 9: Final Drive consolidation (Joshua shares manually)
 
-**Files:** Upload to the existing Drive folder `1YCjOr5e_zq0k6V_Kz_hfMRMexEpKuYPw`.
+**Files:** Upload to the existing shared Drive folder.
 
 - [ ] **Step 1:** Create `notebooks/` subfolder; upload notebooks 01–06 (textContent, `application/json`, disable conversion).
 - [ ] **Step 2:** Upload updated README, requirements.txt to root; refreshed `results/04,05,06` summaries to `results/`.
