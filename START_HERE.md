@@ -8,6 +8,8 @@ surveillance; the target is the timing and severity of each season's ILI peak.
 
 - Python 3.14.
 - From the project root: `pip install -r requirements.txt`.
+- To see that everything runs before you have any data: `python tools/dry_run.py`. It runs all eight
+  notebooks on invented CDC files in a throw-away folder. The numbers it produces mean nothing.
 
 ## 2. Get the data (public CDC files)
 
@@ -40,9 +42,9 @@ Run **01 through 08 in order** from the project root, either way:
 - **Jupyter:** launch `jupyter notebook` (or JupyterLab) from the project root and run each notebook top to bottom.
 - **Headless:** `jupyter nbconvert --to notebook --execute notebooks/01_data_inventory.ipynb` (repeat for 02...08).
 
-Run from the project root so the `data/raw/` paths resolve. The notebooks are committed without
-outputs and each one rebuilds the cleaned data from notebook 02's logic, so they are deterministic
-and can be run independently once the data is in place.
+The notebooks are committed without outputs. The rules they share (season calendar, peaks, the cut-off
+at the decision week) are in `src/flu_season.py`, so each notebook builds the cleaned data by itself and
+can be run on its own once the data is in place. Notebook 02 explains the rules.
 
 ## 4. What each notebook does
 
@@ -60,8 +62,8 @@ and can be run independently once the data is in place.
    against four baselines; and D2, the regional severity heatmap.
 
 Outputs land in `results/` (metric tables, markdown + JSON) and `figures/` (PNG). Both folders are
-committed, so use them as an answer key to check your run against. `python -m pytest tests -q`
-checks the committed answers against each other and needs no data at all.
+committed, so use them as an answer key: after a run, `git diff results/` shows every number that came out
+differently. The CDC revises its data, so small differences in the newest seasons are to be expected.
 
 ## 5. Ground rules to keep in mind (this is the point of the exercise)
 

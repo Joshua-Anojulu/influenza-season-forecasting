@@ -75,12 +75,12 @@ D2 is a **continuous** heatmap of regional season peak ILI. National IT50/IT90/I
 
 **2026-07-10 figure pass.** Notebook 03's EDA figures were built on `~is_pandemic` (20 seasons, keeping pandemic-adjacent 2008-09) while every model uses 19. 2008-09's smoothed peak is wk38, the last week of the MMWR season (2009 H1N1 spring wave), so it injected a boundary artifact into the timing distribution and inflated `A(H1N1)` to n=7. Figures 03/04/06 now use the 19-season modeling set (`is_excluded`), asserted in 03; strain n is 6/10/3. Figure 09 annotated the Gaussian's shrinking sample (n=19/18/5) and marks the W=16 point as not comparable; the deck's severity chart matches. Re-running 06 reproduced `results/06_*` byte-identically, so no result changed.
 
-Committed and verified baseline state (each notebook executed clean; committed without outputs; reconstructs 02's logic from raw):
+Committed and verified baseline state (each notebook executed clean; committed without outputs; the shared rules come from `src/flu_season.py`):
 - `01_data_inventory.ipynb`: load/audit all sources; documents quirks, Option B, FluNet exclusion.
 - `02_cleaning.ipynb`: MMWR season alignment; targets `peak_week` / `peak_ili_pct` on a 3-week centered smoother (removes the wk52 holiday artifact); flags `holiday_shift` (5 seasons), `peak_week_smoothing_sensitive`, `fragile_peak_week` (9 seasons); NREVSS `dominant_strain` stitch (validated at the 2015-16 seam). 22 complete seasons.
 - `03_eda.ipynb`: trajectories, distributions, strain timeline, missingness map (surfaced that FluSurv's 31 missing weekly rates are all 2020-21, correcting an earlier note). Figures in `figures/`.
 - `04_baselines.ipynb`: LOSO floors on 19 seasons (exclude 2008-09, 2009-10, 2020-21). Finding: peak-WEEK timing has no strong naive floor (~3.3-3.8 wk MAE, <=37% within +/-1); severity is more tractable (climatology MAE 1.34, within-season running max 0.84 by W=16). Lead-time-matched bars for 05. Results in `results/`.
-- `05_forecasting.ipynb`: ARIMA + Prophet within-season under a strict leakage firewall (audited clean across 114 fits: last_obs <= W, peak read only from the forecast region, no leak). Honest negative point-forecast result: models do not beat the floor at realistic W. **The one apparent exception is ARIMA timing at W=16** (`pw_skill = +3.00` vs baseline C): it survives only because peak-week metrics drop `peak_ambiguous` (plateau) forecasts, and the 5 dropped seasons are the severe ones (mean peak ILI 5.75 vs 4.29 for the 7 kept). Against LOSO climatology on the same 7 seasons the edge is 0.29 wk at n=7, with 1 of 7 within +/-1. Quantified in `results/05_survivorship.md`; do not cite the +3.00 without it. Primary affirmative finding: Prophet's 80% intervals are cap-pinned near the historical-max ceiling (median interval at W=12 is [7.09, 7.54]) while most peaks fall well below, so empirical LOSO coverage is 5.9-10.5% across W (1-2 of 12-19 seasons) vs nominal 80% (Prophet fit seeded, seed=42, so these are reproducible; an earlier unseeded run read 11.8% at W=12, two seasons sitting within 0.04 ILI of an interval edge) - severely overconfident. At W=12, 14 of 17 seasons fall below the interval, 2 above, 1 inside. RF severity classifier: planned, not implemented.
+- `05_forecasting.ipynb`: ARIMA + Prophet within-season under a strict leakage firewall (audited clean across 114 fits: last_obs <= W, peak read only from the forecast region, no leak). Honest negative point-forecast result: models do not beat the floor at realistic W. **The one apparent exception is ARIMA timing at W=16** (`pw_skill = +3.00` vs baseline C): it survives only because peak-week metrics drop `peak_ambiguous` (plateau) forecasts, and the 5 dropped seasons are the severe ones (mean peak ILI 5.75 vs 4.29 for the 7 kept). Against LOSO climatology on the same 7 seasons the edge is 0.29 wk at n=7, with 1 of 7 within +/-1. Quantified in `results/05_survivorship.md`; do not cite the +3.00 without it. Primary affirmative finding: Prophet's 80% intervals are cap-pinned near the historical-max ceiling (median interval at W=12 is [7.09, 7.54]) while most peaks fall well below, so empirical LOSO coverage is 5.9-10.5% across W (1-2 of 12-19 seasons) vs nominal 80% (Prophet fit seeded, seed=42, so these are reproducible; an earlier unseeded run read 11.8% at W=12, two seasons sitting within 0.04 ILI of an interval edge) - severely overconfident. At W=12, 14 of 17 seasons fall below the interval, 2 above, 1 inside. The RF severity classifier is in 08.
 - `06_regression_and_curve.ipynb`: three models under the identical firewall, all features strictly through-W (firewall audited). (1) Univariate regression (cumulative-ILI-through-W to peak severity): the first model to honestly beat a floor, MAE 1.26/1.12/0.92 at W=8/12/16, beats climatology (1.34) at every W and beats/ties baseline C at W=8,12. (2) Explanatory ridge (retrospective, NOT a forecast; ili+strain on 19, +vaccine on the 2009+ 14-season subset): strain and vaccine coverage add no severity signal beyond cumulative ILI (standardized ILI coef +0.77..+1.13, all strain coefs <0.09). (3) Gaussian curve fit: bound-pinned on most seasons, worse than climatology on severity, rarely a defined peak week, a reported negative. Results in `results/06_*`, figure `figures/09_severity_by_W.png`.
 
 Template-adherence extension (executed clean, outputs cleared, reviewed, committed as `7ffe691`, pushed):
@@ -90,7 +90,11 @@ Template-adherence extension (executed clean, outputs cleared, reviewed, committ
 
 Recorded template deviations: `season_week` has zero variance as a season-level predictor at fixed W and remains only the within-season time axis `sw`; ARIMA has no prediction intervals in this implementation, so D1 and interval coverage are Prophet-only.
 
-Open follow-ups (not yet done): the notebooks 03-08 still carry their own copies of 02's logic; `src/flu_season.py` (added 2026-12-31) is a tested reference implementation of those rules but nothing imports it yet, so the refactor is still owed. D4, the research paper, unstarted.
+**2026-12-31 shared rules (no result changed).** The rules that notebooks 02 to 08 each carried as their own copy (season calendar, file loading, targets, the through-W cut-off, features, ridge, tiers, table output) now live once in `src/flu_season.py`, and the notebooks import them. No definition changed. The firewall audits in 06, 07 and 08 compared a sum with itself and could not fail; they now overwrite every value after W and check that no feature changes. `tools/dry_run.py` runs all notebooks on invented CDC files in a throw-away folder, and the tests use it. The notebooks have NOT been run on the real CDC files since, so the first real run should leave `git diff results/ figures/` empty; if it does not, find out why before committing anything.
+
+Labels that the next real run should update, because the code still prints the old ones: "Option B assumption, pending advisor decision" in 07 (also in the titles of D3) and "pending Joshua's checkpoint-2 review" in 08.
+
+Open follow-ups (not yet done): D4, the research paper, unstarted.
 
 ## The task
 
@@ -138,7 +142,7 @@ influenza-season-forecasting/
 │   ├── 02_cleaning.ipynb         # done
 │   ├── 03_eda.ipynb              # done
 │   ├── 04_baselines.ipynb        # done
-│   ├── 05_forecasting.ipynb      # done (ARIMA + Prophet; RF not implemented)
+│   ├── 05_forecasting.ipynb      # done (ARIMA + Prophet)
 │   ├── 06_regression_and_curve.ipynb  # done (univariate regression + ridge + Gaussian)
 │   ├── 07_features_and_hypothesis.ipynb  # done (template features + H1 + D3)
 │   └── 08_severity_tiers.ipynb       # done (CDC tiers + classifier + D2 regional heatmap)
@@ -148,9 +152,10 @@ influenza-season-forecasting/
 ├── slides/             # findings deck (PowerPoint / Google Slides)
 ├── docs/plans/         # PLAN.md and PLAN-severity-tiers.md with their review logs (both closed)
 ├── docs/superpowers/   # the 2026-07-08 regression/curve design spec + implementation plan
-├── src/flu_season.py   # the shared rules (season calendar, targets, firewall, tiers), tested
-├── tests/              # pytest; recomputes the committed results, no CDC files needed
-├── tools/              # make_readme_chart.py, draws the README figure from results/
+├── docs/*.png          # the two README charts, drawn from results/ by tools/make_readme_charts.py
+├── src/flu_season.py   # the shared rules, imported by notebooks 02 to 08
+├── tests/              # pytest, no CDC files needed; --notebooks runs all eight notebooks
+├── tools/              # dry_run.py + invented_cdc.py (run without data), make_readme_charts.py
 └── .github/workflows/check.yml   # runs the tests on push and on pull requests
 ```
 
@@ -171,7 +176,7 @@ Reply to the 2026-07-21 follow-up, received 2026-08-02. He answered three of the
 - **Option B is CONFIRMED: core 2003+, enrichment where it exists 2009+. Do NOT restrict to 2009+.** His words: "you would lose too many seasons." This resolves the longest-standing open decision in this repo. Every "Option B assumption, pending advisor decision" label in notebook 07, `results/07_features_summary.*`, D3, and the two-panel structure is now a confirmed choice rather than a provisional one, and those labels should be updated to say so.
 - **Pandemic seasons scored pure out-of-sample stay as built.** He called the documentation "a good instinct. Keep it." Confirms `results/05_special_cases.*` and the structural-break framing.
 
-**Unblocked by the above, and since built (2026-08-02):** D2 (regional severity heatmap), the CDC-anchored severity tier definition, and the RF severity classifier that depends on those tiers. All three landed in `4d80d8c` and `b590016` with notebook 08, `figures/12_D2_severity_heatmap.png` and the six `results/08_*` artifacts. This paragraph said "not yet built, none of this is started" until 2026-12-31; it was written before that pass and was left stale, which contradicted the status block above and the notebook-08 line under "Methodology plan".
+**Unblocked by the above, and since built (2026-08-02):** D2 (regional severity heatmap), the CDC-anchored severity tier definition, and the RF severity classifier that depends on those tiers. All three landed in `4d80d8c` and `b590016` with notebook 08, `figures/12_D2_severity_heatmap.png` and the six `results/08_*` artifacts.
 
 ## Open decisions (still not resolved)
 

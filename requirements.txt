@@ -16,7 +16,10 @@ scipy==1.17.1
 # severity tiers + classifier (notebook 08); RandomForestClassifier, f1_score, confusion_matrix
 scikit-learn==1.9.0
 
-# notebook execution (01-06 are run via nbconvert)
+# notebook execution (nbconvert)
 nbformat==5.10.4
 nbconvert==7.17.1
 ipykernel==7.3.0
+
+# tests
+pytest==9.1.1

@@ -5,7 +5,15 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "src"))
+sys.path[:0] = [str(ROOT / "src"), str(ROOT / "tools")]
+
+import dry_run  # noqa: E402
+import invented_cdc  # noqa: E402
+
+
+def pytest_addoption(parser):
+    parser.addoption("--notebooks", action="store_true",
+                     help="run all eight notebooks on invented data (minutes), not only the three quick ones")
 
 
 def _load(name: str):
@@ -19,26 +27,14 @@ def root() -> Path:
 
 @pytest.fixture(scope="session")
 def baselines() -> dict:
-    """results/04: the naive floors, keyed by baseline name."""
+    """results/04: the naive rules, keyed by name."""
     return {row["baseline"]: row for row in _load("04_baseline_summary.json")}
 
 
 @pytest.fixture(scope="session")
 def forecasting() -> dict:
-    """results/05: ARIMA and Prophet under the firewall."""
+    """results/05: ARIMA and Prophet."""
     return _load("05_forecasting_summary.json")
-
-
-@pytest.fixture(scope="session")
-def regression() -> dict:
-    """results/06: the univariate severity regression, the ridge and the Gaussian."""
-    return _load("06_regression_curve_summary.json")
-
-
-@pytest.fixture(scope="session")
-def features() -> dict:
-    """results/07: the template features, H1 and the per-season paired errors."""
-    return _load("07_features_summary.json")
 
 
 @pytest.fixture(scope="session")
@@ -48,12 +44,47 @@ def audit() -> list:
 
 
 @pytest.fixture(scope="session")
+def survivorship() -> dict:
+    """results/05: how Prophet's ranges miss, and which seasons ARIMA drops."""
+    return _load("05_survivorship.json")
+
+
+@pytest.fixture(scope="session")
+def regression() -> dict:
+    """results/06: the severity regression, the ridge and the Gaussian."""
+    return _load("06_regression_curve_summary.json")
+
+
+@pytest.fixture(scope="session")
+def features() -> dict:
+    """results/07: the feature panels, the recent-weeks hypothesis, the error of every season."""
+    return _load("07_features_summary.json")
+
+
+@pytest.fixture(scope="session")
 def tiers() -> dict:
-    """results/08: the CDC-anchored severity tiers and the per-season table."""
+    """results/08: the severity tiers and the table of seasons."""
     return _load("08_tier_validation.json")
 
 
 @pytest.fixture(scope="session")
-def readme() -> str:
-    """The front page, as a reader sees it."""
-    return (ROOT / "README.md").read_text(encoding="utf-8")
+def classifier() -> dict:
+    """results/08: the three-class classifier."""
+    return _load("08_severity_classifier.json")
+
+
+@pytest.fixture(scope="session")
+def invented(tmp_path_factory) -> Path:
+    """A data/raw folder with invented CDC files."""
+    folder = tmp_path_factory.mktemp("invented")
+    invented_cdc.write_all(folder)
+    return folder
+
+
+@pytest.fixture(scope="session")
+def dry(request, tmp_path_factory) -> Path:
+    """A throw-away copy of the project in which the notebooks have really run, on invented data."""
+    everything = request.config.getoption("--notebooks")
+    copy = dry_run.make_copy(tmp_path_factory.mktemp("dry") / "copy")
+    dry_run.run(copy, None if everything else ["02", "04", "06"])
+    return copy
