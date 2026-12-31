@@ -40,7 +40,9 @@ match the table. Notebook 01 checks the core files are present and prints what i
 Run **01 through 08 in order** from the project root, either way:
 
 - **Jupyter:** launch `jupyter notebook` (or JupyterLab) from the project root and run each notebook top to bottom.
+  The requirements do not include it: `pip install notebook`.
 - **Headless:** `jupyter nbconvert --to notebook --execute notebooks/01_data_inventory.ipynb` (repeat for 02...08).
+  The executed copy is saved next to the original as `*.nbconvert.ipynb`, which git ignores.
 
 The notebooks are committed without outputs. The rules they share (season calendar, peaks, the cut-off
 at the decision week) are in `src/flu_season.py`, so each notebook builds the cleaned data by itself and

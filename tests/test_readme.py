@@ -1,6 +1,7 @@
 """The front page. Every number on it comes from a result file, and this is where that is checked."""
 
 import re
+from math import ceil, floor
 from statistics import median
 
 import matplotlib
@@ -40,9 +41,12 @@ def sentences(baselines, forecasting, audit, survivorship, regression, features,
     all_agree, comparable = (v.split("/") for v in (tiers["validation"]["overall"], tiers["validation"]["comparable_only"]))
     edge = classifier["primary_realtime"]["8"]["paired_rf_minus_b3"]["ci95"][0]
     seasons, modeled = len(tiers["season_table"]), regression["eval_seasons"]
+    worst_weeks = [r["season_peak_max"] for r in tiers["season_table"]]
     nominal = forecasting["prophet_calibration"][0]["nominal"]
 
     return [
+        f"In the worst week of a season, between {floor(min(worst_weeks))}% and {ceil(max(worst_weeks))}% of all doctor "
+        f"visits are for flu-like illness.",
         f"misses the height of the peak by {line[1]:.2f} percentage points of doctor visits. Always guessing the "
         f"historical average misses by {average['ili_MAE']:.2f}.",
         f"beats my model with {highest[2]['ili_MAE']:.2f} against {line[2]:.2f}.",
@@ -104,9 +108,7 @@ def test_where_most_of_prophets_ranges_sit(page):
     assert {r["season"] for r in ranges if r["high"] < r["true"]} == {"2007-08", "2024-25"}
 
 
-def test_the_claims_without_a_number(page, tiers, audit, survivorship, classifier):
-    peaks = [r["peak_ili_pct"] for r in tiers["season_table"]]
-    assert "more than three times as high as the lowest" in page and 3 < max(peaks) / min(peaks) < 4
+def test_the_claims_without_a_number(page, audit, survivorship, classifier):
     assert "Prophet always names the last week of the season" in page
     assert {r["peak_read_sw"] for r in audit if r["model"] == "Prophet"} == {52}
     arima = survivorship["arima_defined_subset"][2]

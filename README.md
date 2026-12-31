@@ -1,8 +1,8 @@
 # Influenza Season Forecasting
 
-Flu comes back almost every winter in the United States, but the highest peak since 2003 was more
-than three times as high as the lowest. This project asks how early in a season one can tell how high
-the peak will be, and in which week it will come, from the numbers on doctor visits that the CDC
+Flu comes back almost every winter in the United States, but not equally hard. In the worst week of a
+season, between 2% and 8% of all doctor visits are for flu-like illness. This project asks how early one
+can tell how high that peak will be, and in which week it will come, from the numbers that the CDC
 publishes every week.
 
 It is ongoing research, advised by Dr. Subhro Mitra. It studies past seasons and is not a flu forecast
@@ -33,7 +33,7 @@ To repeat the study with the real files, follow [START_HERE.md](START_HERE.md).
 
 ## What came out
 
-Three findings, in the order in which I trust them.
+Three findings, and two smaller ones.
 
 **1. Prophet is far too sure of itself.** Prophet is a widely used ready-made forecasting model. Its 80%
 range for the height of the peak should catch about 8 of 10 real peaks. It caught between 5.9% and
@@ -63,8 +63,8 @@ win in mid January, 3.0 weeks off against 6.0 for the highest week so far. But i
 historical average on the same 7 seasons its lead is 0.29 weeks. The full account is in
 [results/05_survivorship.md](results/05_survivorship.md).
 
-Two smaller results. I sorted the seasons into low, moderate and high with thresholds the CDC has
-published (4.4, 6.6 and 8.6% of visits). That is an approximation: I have doctor visits, the CDC also
+**Two smaller ones.** I sorted the seasons into low, moderate and high with thresholds the CDC has
+published (4.4, 6.6 and 8.6% of visits). That is an approximation: I only have doctor visits, the CDC also
 counts hospital stays and deaths. It gives the CDC's own label in 9 of 12 seasons, and in 9 of 10
 without the 2009 pandemic season and the one before it. And a random forest that predicts the label is
 no better than putting the thresholds on the straight line. The bootstrap interval of the difference
