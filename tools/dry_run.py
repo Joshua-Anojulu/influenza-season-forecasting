@@ -4,7 +4,7 @@ Copies the notebooks and src/ into a throw-away folder, writes invented CDC file
 data/raw (see invented_cdc.py) and runs the notebooks there, in order, as plain Python.
 The committed results/ and figures/ are never touched.
 
-    python tools/dry_run.py               # all eight notebooks, a few minutes
+    python tools/dry_run.py               # all eight notebooks, about two minutes
     python tools/dry_run.py 02 04         # only some of them
     python tools/dry_run.py --keep out    # keep the folder, to look at the figures
 
@@ -34,11 +34,10 @@ SHORTCUTS = {"BOOTSTRAP_N = 20000": "BOOTSTRAP_N = 100", "n_estimators=500": "n_
              "(2000, n)": "(100, n)", "size=2000": "size=100"}
 
 
-def make_copy(target: Path, seed: int = 0, source: Path = ROOT) -> Path:
+def make_copy(target: Path, seed: int = 0) -> Path:
     """A copy of the project with invented data and empty results/ and figures/."""
-    shutil.copytree(source / "notebooks", target / "notebooks")
-    if (source / "src").exists():
-        shutil.copytree(source / "src", target / "src", ignore=shutil.ignore_patterns("__pycache__"))
+    for folder in ("notebooks", "src"):
+        shutil.copytree(ROOT / folder, target / folder, ignore=shutil.ignore_patterns("__pycache__"))
     for folder in ("results", "figures"):
         (target / folder).mkdir()
     invented_cdc.write_all(target / "data" / "raw", seed)
@@ -53,7 +52,7 @@ def code_of(notebook: Path) -> str:
     return "\n\n".join("".join(c["source"]) for c in cells if c["cell_type"] == "code")
 
 
-def run(copy: Path, numbers: list[str] | None = None, shortcuts: bool = True, echo=lambda line: None) -> set[str]:
+def run(copy: Path, numbers: list[str] | None = None, echo=lambda line: None) -> set[str]:
     """Run the notebooks of a copy in order and return the names of the files they wrote.
 
     Raises RuntimeError with the traceback if a notebook fails.
@@ -70,9 +69,8 @@ def run(copy: Path, numbers: list[str] | None = None, shortcuts: bool = True, ec
                 lent.add(path.name)
     for notebook in notebooks:
         code = code_of(notebook)
-        if shortcuts:
-            for slow, fast in SHORTCUTS.items():
-                code = code.replace(slow, fast)
+        for slow, fast in SHORTCUTS.items():
+            code = code.replace(slow, fast)
         script = copy / f"{notebook.stem}.py"
         script.write_text(code, encoding="utf-8")
         started = time.time()
