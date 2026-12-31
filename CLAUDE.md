@@ -39,13 +39,13 @@ This is an automated environment, so the discipline falls on us to enforce. Defa
 
 ## Project state (updated 2026-08-02)
 
-**Status: the pipeline is complete through notebook 08. Notebooks 01-07, all 14 `results/` artifacts, all 13 `figures/`, and the findings deck are on `main` and pushed to `origin/main`; notebook 08, `figures/12_D2_severity_heatmap.png`, and its six `results/08_*` artifacts landed as `4d80d8c` and `b590016` and were pushed on Joshua's go-ahead on 2026-08-02, so `git rev-list --left-right --count origin/main...main` returns `0 0` again. The template-adherence pass landed as `7ffe691` on 2026-07-21 after Claude independently re-ran the normalized protected gate (PASS 19/19) and reviewed the full diff; Act 3 of `PLAN-REVIEW-LOG.md` records the verdict. Results are preliminary and descriptive. Dr. Mitra signed off on framing, scope, and the regression/curve models on 2026-07-08, and on the D2 heatmap, severity tiers, and Option B on 2026-08-02 (see both "Confirmed by Dr. Mitra" sections); only the headline-W decision remains open below.**
+**Status: the pipeline is complete through notebook 08. Notebooks 01-07, all 14 `results/` artifacts, all 13 `figures/`, and the findings deck are on `main` and pushed to `origin/main`; notebook 08, `figures/12_D2_severity_heatmap.png`, and its six `results/08_*` artifacts landed as `4d80d8c` and `b590016` and were pushed on Joshua's go-ahead on 2026-08-02, so `git rev-list --left-right --count origin/main...main` returns `0 0` again. The template-adherence pass landed as `7ffe691` on 2026-07-21 after Claude independently re-ran the normalized protected gate (PASS 19/19) and reviewed the full diff; Act 3 of `docs/plans/PLAN-REVIEW-LOG.md` records the verdict. Results are preliminary and descriptive. Dr. Mitra signed off on framing, scope, and the regression/curve models on 2026-07-08, and on the D2 heatmap, severity tiers, and Option B on 2026-08-02 (see both "Confirmed by Dr. Mitra" sections); only the headline-W decision remains open below.**
 
 **No program affiliation (confirmed by Joshua, 2026-08-01).** This project is not part of the UNT AI Summer Research Program, the NSF REU, or any other structured program. Dr. Mitra advises Joshua directly. There is therefore no inherited rubric, no poster-session date, and no externally imposed deadline or format. Do not infer deliverable requirements from any program calendar; the "template" that defines D1-D4 is the project's own, and its origin is recorded nowhere in this repo.
 
 **Nothing is blocked on Dr. Mitra any more (as of 2026-08-02).** His reply to the 2026-07-21 follow-up cleared D2, the severity tier definition, and Option B; see "Confirmed by Dr. Mitra (2026-08-02)".
 
-**2026-08-02 severity-tier pass (notebook 08).** Built to `PLAN-severity-tiers.md`, which was locked by grill and approved by Codex at round 3 of 5; the argument transcript is `PLAN-REVIEW-LOG-severity-tiers.md` and provenance validates as `approved-final` against the final body hash. Joshua approved the tier definition at checkpoint 2 on 2026-08-02. The notebook executes clean, outputs cleared, and all six `results/08_*` artifacts reproduce byte-identically on a fresh run.
+**2026-08-02 severity-tier pass (notebook 08).** Built to `docs/plans/PLAN-severity-tiers.md`, which was locked by grill and approved by Codex at round 3 of 5; the argument transcript is `docs/plans/PLAN-REVIEW-LOG-severity-tiers.md` and provenance validates as `approved-final` against the final body hash. Joshua approved the tier definition at checkpoint 2 on 2026-08-02. The notebook executes clean, outputs cleared, and all six `results/08_*` artifacts reproduce byte-identically on a fresh run.
 
 - **The tier definition.** `IT50=4.4 / IT90=6.6 / IT98=8.6` percent of outpatient visits for ILI, all ages, from Biggerstaff M, et al. Am J Epidemiol. 2018;187(5):1040-1050, doi:10.1093/aje/kwx334. A season is tiered by `season_peak_max`, its peak weekly **raw** `% WEIGHTED ILI`. That is what CDC classifies on; the geometric mean of the three highest weeks is only how the thresholds were *estimated*, and conflating the two was caught in review. `peak_ili_pct` is untouched and remains the regression target for 05/06/07.
 - **This is an ILI-only approximation, not CDC's classification**, and every artifact says so. CDC classifies by a 2-of-3 indicator vote over ILI, hospitalization rate, and P&I mortality; this project has ILI from 2003, hospitalization from 2009, and no mortality data.
@@ -61,7 +61,7 @@ D2 is a **continuous** heatmap of regional season peak ILI. National IT50/IT90/I
 
 **The regional diagnostic vindicates not tiering regionally, and is itself a finding.** Applying the national thresholds region-by-region would have encoded baseline geography as severity: Region 6's median season peak is 9.455, *above* the national IT98 of 8.6, and it exceeds IT98 in 14 of 21 assessed seasons, while Region 1's median of 3.896 sits below IT50. The exceedance table is in `results/08_regional_severity.md`, labeled diagnostic-only and never used to color the figure or label a season.
 
-**Sequencing note.** D4, the research paper, is the only remaining item with no upstream dependency and was never blocked on Dr. Mitra: `PLAN.md` deferred it purely on sequencing, "after these figures exist", and they exist as of `7ffe691`.
+**Sequencing note.** D4, the research paper, is the only remaining item with no upstream dependency and was never blocked on Dr. Mitra: `docs/plans/PLAN.md` deferred it purely on sequencing, "after these figures exist", and they exist as of `7ffe691`.
 
 **Google Drive is a partial share mirror, not a mirror of `main`, and the folder names mislead.** The shared Drive folder, the one Dr. Mitra and two collaborators actually read, is `Influenza Season Forecasting`. Permissions confirmed 2026-08-02: anyone with the link can read it, and three people can write, the advisor and two collaborators. The folder named `Influenza Season Forecasting - shared` is private to Joshua and is a superseded 2026-07-08 copy.
 
@@ -146,9 +146,8 @@ influenza-season-forecasting/
 ├── figures/            # generated EDA + calibration figures (tracked)
 ├── results/            # baseline + forecasting summaries, md + json (tracked)
 ├── slides/             # findings deck (PowerPoint / Google Slides)
+├── docs/plans/         # PLAN.md and PLAN-severity-tiers.md with their review logs (both closed)
 ├── docs/superpowers/   # the 2026-07-08 regression/curve design spec + implementation plan
-│                       # (specs/ and plans/); the CURRENT plan and its adversarial review
-│                       # are PLAN.md + PLAN-REVIEW-LOG.md at the repo root, not here
 ├── src/flu_season.py   # the shared rules (season calendar, targets, firewall, tiers), tested
 ├── tests/              # pytest; recomputes the committed results, no CDC files needed
 ├── tools/              # make_readme_chart.py, draws the README figure from results/
