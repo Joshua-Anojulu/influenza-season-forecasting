@@ -90,7 +90,7 @@ Template-adherence extension (executed clean, outputs cleared, reviewed, committ
 
 Recorded template deviations: `season_week` has zero variance as a season-level predictor at fixed W and remains only the within-season time axis `sw`; ARIMA has no prediction intervals in this implementation, so D1 and interval coverage are Prophet-only.
 
-Open follow-ups (not yet done): empty `src/` with 02's logic duplicated across 03/04/05/06/07/08 (deferred refactor); D4, the research paper, unstarted.
+Open follow-ups (not yet done): the notebooks 03-08 still carry their own copies of 02's logic; `src/flu_season.py` (added 2026-12-31) is a tested reference implementation of those rules but nothing imports it yet, so the refactor is still owed. D4, the research paper, unstarted.
 
 ## The task
 
@@ -141,7 +141,7 @@ influenza-season-forecasting/
 │   ├── 05_forecasting.ipynb      # done (ARIMA + Prophet; RF not implemented)
 │   ├── 06_regression_and_curve.ipynb  # done (univariate regression + ridge + Gaussian)
 │   ├── 07_features_and_hypothesis.ipynb  # done (template features + H1 + D3)
-│   └── 08_severity_tiers.ipynb       # done (CDC tiers + classifier; D2 blocked on regional pull)
+│   └── 08_severity_tiers.ipynb       # done (CDC tiers + classifier + D2 regional heatmap)
 ├── data/raw/           # gitignored; place the CDC source files here
 ├── figures/            # generated EDA + calibration figures (tracked)
 ├── results/            # baseline + forecasting summaries, md + json (tracked)
@@ -149,7 +149,10 @@ influenza-season-forecasting/
 ├── docs/superpowers/   # the 2026-07-08 regression/curve design spec + implementation plan
 │                       # (specs/ and plans/); the CURRENT plan and its adversarial review
 │                       # are PLAN.md + PLAN-REVIEW-LOG.md at the repo root, not here
-└── src/                # shared utilities (currently empty)
+├── src/flu_season.py   # the shared rules (season calendar, targets, firewall, tiers), tested
+├── tests/              # pytest; recomputes the committed results, no CDC files needed
+├── tools/              # make_readme_chart.py, draws the README figure from results/
+└── .github/workflows/check.yml   # runs the tests on push and on pull requests
 ```
 
 ## Confirmed by Dr. Mitra (2026-07-08)
@@ -169,7 +172,7 @@ Reply to the 2026-07-21 follow-up, received 2026-08-02. He answered three of the
 - **Option B is CONFIRMED: core 2003+, enrichment where it exists 2009+. Do NOT restrict to 2009+.** His words: "you would lose too many seasons." This resolves the longest-standing open decision in this repo. Every "Option B assumption, pending advisor decision" label in notebook 07, `results/07_features_summary.*`, D3, and the two-panel structure is now a confirmed choice rather than a provisional one, and those labels should be updated to say so.
 - **Pandemic seasons scored pure out-of-sample stay as built.** He called the documentation "a good instinct. Keep it." Confirms `results/05_special_cases.*` and the structural-break framing.
 
-**Unblocked by the above, not yet built:** D2 (regional severity heatmap, needs a regional ILINet pull into `data/raw/`), the CDC-anchored severity tier definition, and the RF severity classifier that depends on those tiers. None of this is started. Do not describe any of it as done.
+**Unblocked by the above, and since built (2026-08-02):** D2 (regional severity heatmap), the CDC-anchored severity tier definition, and the RF severity classifier that depends on those tiers. All three landed in `4d80d8c` and `b590016` with notebook 08, `figures/12_D2_severity_heatmap.png` and the six `results/08_*` artifacts. This paragraph said "not yet built, none of this is started" until 2026-12-31; it was written before that pass and was left stale, which contradicted the status block above and the notebook-08 line under "Methodology plan".
 
 ## Open decisions (still not resolved)
 

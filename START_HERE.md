@@ -1,4 +1,4 @@
-# Start here — influenza season forecasting pipeline
+# Start here: influenza season forecasting pipeline
 
 A short guide for running and replicating this pipeline. The goal is to follow the workflow
 notebook by notebook and reproduce the results. Everything is national-scope US influenza
@@ -46,21 +46,22 @@ and can be run independently once the data is in place.
 
 ## 4. What each notebook does
 
-1. `01_data_inventory` — load and audit every source; document the loading quirks.
-2. `02_cleaning` — align to MMWR seasons; build the `peak_week` / `peak_ili_pct` targets on a
+1. `01_data_inventory`: load and audit every source; document the loading quirks.
+2. `02_cleaning`: align to MMWR seasons; build the `peak_week` / `peak_ili_pct` targets on a
    3-week centered smoother (removes a year-end reporting artifact); stitch the NREVSS strain series.
-3. `03_eda` — season trajectories, peak distributions, strain timeline, missingness map.
-4. `04_baselines` — naive floors (climatology, persistence, within-season running max) that every model must beat.
-5. `05_forecasting` — ARIMA and Prophet under a strict leakage firewall; interval calibration.
-6. `06_regression_and_curve` — a univariate severity regression, an explanatory ridge, and a Gaussian curve fit.
-7. `07_features_and_hypothesis` — lag, rolling and hospitalization features; tests H1 (recent four-week
+3. `03_eda`: season trajectories, peak distributions, strain timeline, missingness map.
+4. `04_baselines`: naive floors (climatology, persistence, within-season running max) that every model must beat.
+5. `05_forecasting`: ARIMA and Prophet under a strict leakage firewall; interval calibration.
+6. `06_regression_and_curve`: a univariate severity regression, an explanatory ridge, and a Gaussian curve fit.
+7. `07_features_and_hypothesis`: lag, rolling and hospitalization features; tests H1 (recent four-week
    ILI versus cumulative ILI) with paired bootstrap intervals; builds D3 from grouped block ablations.
-8. `08_severity_tiers` — season severity tiers anchored to CDC's published ILI intensity thresholds,
+8. `08_severity_tiers`: season severity tiers anchored to CDC's published ILI intensity thresholds,
    validated against CDC's own published season classifications; a 3-class severity classifier scored
    against four baselines; and D2, the regional severity heatmap.
 
-Outputs land in `results/` (metric tables, markdown + JSON) and `figures/` (PNG). If those folders
-are included here, use them as an answer key to check your run against.
+Outputs land in `results/` (metric tables, markdown + JSON) and `figures/` (PNG). Both folders are
+committed, so use them as an answer key to check your run against. `python -m pytest tests -q`
+checks the committed answers against each other and needs no data at all.
 
 ## 5. Ground rules to keep in mind (this is the point of the exercise)
 
