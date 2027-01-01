@@ -25,8 +25,8 @@ The CDC files are not in this repo. Nothing here needs them:
 
 ```bash
 pip install -r requirements.txt   # Python 3.14
-python -m pytest tests -q         # the rules, the results and every number on this page
-python tools/dry_run.py           # all eight notebooks on invented data, about two minutes
+python -m pytest tests -q         # the rules, the results and the numbers this page pins
+python tools/dry_run.py           # all eight notebooks on invented data, under a minute
 ```
 
 To repeat the study with the real files, follow [START_HERE.md](START_HERE.md).
@@ -64,10 +64,11 @@ historical average on the same 7 seasons its lead is 0.29 weeks. The full accoun
 [results/05_survivorship.md](results/05_survivorship.md).
 
 **Two smaller ones.** I sorted the seasons into low, moderate and high with thresholds the CDC has
-published (4.4, 6.6 and 8.6% of visits). That is an approximation: I only have doctor visits, the CDC also
-counts hospital stays and deaths. It gives the CDC's own label in 9 of 12 seasons, and in 9 of 10
-without the 2009 pandemic season and the one before it. And a random forest that predicts the label is
-no better than putting the thresholds on the straight line. The bootstrap interval of the difference
+published (4.4, 6.6 and 8.6% of visits). That is an approximation: the CDC also counts hospital stays and
+deaths, and I have hospital stays only from 2009 and no deaths. It gives the CDC's own label in 9 of 12
+seasons, and in 9 of 10 without the 2009 pandemic season and the one before it. And a random forest that
+predicts the label shows no demonstrated advantage over putting the thresholds on the straight line. The
+bootstrap interval of the difference
 includes zero in late December and mid January, and in late November it starts at +0.003.
 
 ## How it works
@@ -99,11 +100,11 @@ share. They are committed without outputs. What they found is in the files on th
 
 | Notebook | What it does | Results |
 |---|---|---|
-| [01 data inventory](notebooks/01_data_inventory.ipynb) | reads every source and writes down its quirks | |
+| [01 data inventory](notebooks/01_data_inventory.ipynb) | reads the six national sources and writes down their quirks | |
 | [02 cleaning](notebooks/02_cleaning.ipynb) | season calendar, peaks, virus strains | |
 | [03 eda](notebooks/03_eda.ipynb) | pictures of the data | [all seasons](figures/01b_trajectory_small_multiples.png), [holiday spike](figures/02_holiday_correction_qc.png) |
 | [04 baselines](notebooks/04_baselines.ipynb) | the simple rules every model has to beat | [table](results/04_baseline_summary.md) |
-| [05 forecasting](notebooks/05_forecasting.ipynb) | ARIMA and Prophet, their ranges, the audit | [tables](results/05_forecasting_summary.md), [forecasts](figures/10_D1_forecast_overlay.png) |
+| [05 forecasting](notebooks/05_forecasting.ipynb) | ARIMA and Prophet, Prophet's ranges, the audit | [tables](results/05_forecasting_summary.md), [forecasts](figures/10_D1_forecast_overlay.png) |
 | [06 regression and curve](notebooks/06_regression_and_curve.ipynb) | the straight line, the ridge, the bell curve | [tables](results/06_regression_curve_summary.md), [chart](figures/09_severity_by_W.png) |
 | [07 features and hypothesis](notebooks/07_features_and_hypothesis.ipynb) | recent weeks against the whole sum, wider models | [tables](results/07_features_summary.md) |
 | [08 severity tiers](notebooks/08_severity_tiers.ipynb) | low, moderate, high, the classifier, a regional map | [tiers](results/08_tier_validation.md), [classifier](results/08_severity_classifier.md), [map](figures/12_D2_severity_heatmap.png) |
