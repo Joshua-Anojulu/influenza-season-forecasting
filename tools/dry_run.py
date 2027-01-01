@@ -4,7 +4,7 @@ Copies the notebooks and src/ into a throw-away folder, writes invented CDC file
 data/raw (see invented_cdc.py) and runs the notebooks there, in order, as plain Python.
 The committed results/ and figures/ are never touched.
 
-    python tools/dry_run.py               # all eight notebooks, about two minutes
+    python tools/dry_run.py               # all eight notebooks, under a minute
     python tools/dry_run.py 02 04         # only some of them
     python tools/dry_run.py --keep out    # keep the folder, to look at the figures
 

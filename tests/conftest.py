@@ -13,7 +13,7 @@ import invented_cdc  # noqa: E402
 
 def pytest_addoption(parser):
     parser.addoption("--notebooks", action="store_true",
-                     help="run all eight notebooks on invented data (minutes), not only the three quick ones")
+                     help="run all eight notebooks on invented data (about half a minute), not only the three quick ones")
 
 
 def _load(name: str):
@@ -45,7 +45,7 @@ def audit() -> list:
 
 @pytest.fixture(scope="session")
 def survivorship() -> dict:
-    """results/05: how Prophet's ranges miss, and which seasons ARIMA drops."""
+    """results/05: how Prophet's ranges miss, and how many seasons ARIMA drops with their mean peak."""
     return _load("05_survivorship.json")
 
 

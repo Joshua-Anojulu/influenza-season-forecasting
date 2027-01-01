@@ -57,10 +57,10 @@ against 1.34 for the historical average. Nothing I added helped in a way I trust
 
 **3. The week of the peak cannot, at least not here.** The best simple rules miss it by 3.3 to 3.8 weeks
 and land within one week of it in at most 37% of seasons. No model beats that in a way that holds up.
-Prophet always names the last week of the season, because its curve never turns down. ARIMA seems to
-win in mid January, 3.0 weeks off against 6.0 for the highest week so far. But it only names a week in
-7 of the 12 seasons that are still open, and the 5 it leaves out are the severe ones. Against the
-historical average on the same 7 seasons its lead is 0.29 weeks. The full account is in
+Prophet names the last week of the season in all 57 fits, because its curve never turns down. ARIMA seems
+to win in mid January, 3.0 weeks off against 6.0 for the highest week so far. But it only names a week in
+7 of the 12 seasons that are still open, and the 5 it leaves out have a higher mean peak, 5.75 against
+4.29. Against the historical average on the same 7 seasons its lead is 0.29 weeks. The full account is in
 [results/05_survivorship.md](results/05_survivorship.md).
 
 **Two smaller ones.** I sorted the seasons into low, moderate and high with thresholds the CDC has

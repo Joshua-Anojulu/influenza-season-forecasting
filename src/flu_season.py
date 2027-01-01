@@ -1,4 +1,4 @@
-"""The rules every notebook shares, in one place.
+"""The rules notebooks 02 to 08 share, in one place. Notebook 01 predates it and imports nothing from here.
 
 Words used throughout the project:
 
@@ -186,7 +186,9 @@ def season_targets(weekly: pd.DataFrame) -> pd.DataFrame:
 def through_week(weeks: pd.DataFrame, season: str, W: int) -> pd.DataFrame:
     """The rows of one season with sw <= W. This is the leakage firewall.
 
-    Everything a model or a naive rule learns about the season it predicts comes through here.
+    Almost everything a model or a naive rule learns about the season it predicts comes through
+    here. The exception is baseline D, which uses the whole season's dominant strain; see
+    strain_by_season.
     It cuts by week, not by publication date: the CDC revises its numbers, and strain,
     hospital and vaccine data are published late. See "Limits" in the README.
     """
@@ -242,7 +244,11 @@ def hospital_rate(hospital: pd.DataFrame, season: str, W: int) -> float:
 
 
 def strain_by_season(strain_weeks: pd.DataFrame) -> pd.DataFrame:
-    """Specimens per strain and the dominant strain over whole seasons. For description only."""
+    """Specimens per strain and the dominant strain over whole seasons.
+
+    Whole seasons, so this is NOT cut at W. It is used for description, and by baseline D in
+    notebook 04, which is a naive rule and not a forecast.
+    """
     t = strain_weeks.groupby(["season", "ssy", "source"])[STRAINS].sum().reset_index()
     t["total_subtyped"] = t[STRAINS].sum(axis=1)
     t["dominant_strain"] = t[STRAINS].idxmax(axis=1)

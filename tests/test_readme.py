@@ -1,4 +1,5 @@
-"""The front page. Every number on it comes from a result file, and this is where that is checked."""
+"""The front page. Every decimal and every "N of M" on it comes from a result file, and this is where
+that is checked. Bare whole numbers are not covered; see test_there_is_no_number_whose_source_is_not_checked_here."""
 
 import re
 from math import ceil, floor
@@ -73,7 +74,8 @@ def sentences(baselines, forecasting, audit, survivorship, regression, features,
         f"in at most {within:.0f}% of seasons.",
         f"{arima['arima_pw_MAE']:.1f} weeks off against {arima['baselineC_pw_MAE']:.1f} for the highest week so far. "
         f"But it only names a week in {arima['n_defined']} of the {arima['n_forecast']} seasons that are still open, "
-        f"and the {arima['n_ambiguous']} it leaves out are the severe ones.",
+        f"and the {arima['n_ambiguous']} it leaves out have a higher mean peak, "
+        f"{arima['dropped_mean_true_ili']:.2f} against {arima['kept_mean_true_ili']:.2f}.",
         f"on the same {arima['n_defined']} seasons its lead is {arima['edge_vs_climatology']:.2f} weeks.",
         "({}, {} and {}% of visits)".format(*fs.CDC_ILI_IT.values()),
         "own label in {} of {} seasons, and in {} of {} without the 2009".format(*all_agree, *comparable),
@@ -92,7 +94,7 @@ def test_every_number_is_the_one_the_results_hold(page, sentences):
 
 
 def test_there_is_no_number_whose_source_is_not_checked_here(page, sentences):
-    """A new number on the page needs a sentence above, or this fails."""
+    """A new decimal or "N of M" on the page needs a sentence above, or this fails. A bare whole number passes."""
     rest = page.split("## Background")[0]
     for sentence in sentences:
         rest = rest.replace(sentence, " ")
@@ -110,8 +112,9 @@ def test_where_most_of_prophets_ranges_sit(page):
 
 
 def test_the_claims_without_a_number(page, audit, survivorship, classifier):
-    assert "Prophet always names the last week of the season" in page
-    assert {r["peak_read_sw"] for r in audit if r["model"] == "Prophet"} == {52}
+    prophet = [r for r in audit if r["model"] == "Prophet"]
+    assert f"Prophet names the last week of the season in all {len(prophet)} fits" in page
+    assert {r["peak_read_sw"] for r in prophet} == {52}
     arima = survivorship["arima_defined_subset"][2]
     assert arima["dropped_mean_true_ili"] > arima["kept_mean_true_ili"]
     assert "includes zero in late December and mid January" in page

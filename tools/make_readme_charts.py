@@ -2,7 +2,8 @@
 
     python tools/make_readme_charts.py
 
-No CDC data needed: every number comes from results/. Writes
+No CDC data needed: every plotted number comes from results/. A few labels are typed in
+(the season count, the year range, the nominal 80%). Writes
 docs/severity_error_by_week.png and docs/prophet_range_vs_truth.png.
 """
 
