@@ -19,3 +19,14 @@ jobs:
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
       - name: Run the tests, and all eight notebooks on invented CDC files
         run: uv run --python 3.14 --with-requirements requirements.txt python -m pytest tests -q --notebooks
+
+      # Fails on any advisory against the pinned dependencies. The waivers below are
+      # advisories with no published fix whose code path this repository never reaches;
+      # drop each one as soon as a fix ships, and never add a waiver for something
+      # reachable here.
+      # bleach GHSA-g75f-g53v-794x needs linkify(parse_email=True); never called here.
+      # pillow CVE-2026-137940 needs ImageMath on crafted image data; no image is opened.
+      - name: Known vulnerabilities in the pinned dependencies
+        run: >
+          uvx pip-audit -r requirements.txt
+          --ignore-vuln GHSA-g75f-g53v-794x --ignore-vuln CVE-2026-137940
